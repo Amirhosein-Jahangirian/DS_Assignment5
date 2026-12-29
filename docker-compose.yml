@@ -1,0 +1,39 @@
+x-common: &common
+  image: aml-queue:dev
+  volumes:
+    - ./jobs:/opt/app/jobs:ro
+    - ./tools:/opt/app/tools:ro
+    - ./tests:/opt/app/tests:ro
+    - ./pytest.ini:/opt/app/pytest.ini:ro
+    - ./dags:/opt/airflow/dags:ro
+    - ./data:/opt/data:ro
+    - lake:/opt/lake          # shared storage for every dataset
+  working_dir: /opt/app
+
+services:
+  spark-master:
+    <<: *common
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: bash -c '"$$SPARK_HOME/bin/spark-class" org.apache.spark.deploy.master.Master --host spark-master'
+    ports: ["8080:8080"]
+
+  spark-worker:
+    <<: *common
+    command: >-
+      bash -c '"$$SPARK_HOME/bin/spark-class" org.apache.spark.deploy.worker.Worker
+      --cores 2 --memory 3g spark://spark-master:7077'
+    depends_on: [spark-master]
+
+  airflow:
+    <<: *common
+    command: standalone
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      SPARK_MASTER_URL: spark://spark-master:7077
+    ports: ["8081:8080", "4040:4040"]
+    depends_on: [spark-master]
+
+volumes:
+  lake:

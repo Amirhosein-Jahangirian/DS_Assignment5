@@ -10,6 +10,9 @@ x-common: &common
     - ./data:/opt/data:ro
     - lake:/opt/lake          # shared storage for every dataset
   working_dir: /opt/app
+  environment: &env
+    MASK_KEY: ${MASK_KEY:-dev-only-change-me}
+    CODE_REVISION: ${CODE_REVISION:-unknown}
 
 services:
   spark-master:
@@ -31,6 +34,7 @@ services:
     <<: *common
     command: standalone
     environment:
+      <<: *env
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       SPARK_MASTER_URL: spark://spark-master:7077
     ports: ["8081:8080", "4040:4040"]

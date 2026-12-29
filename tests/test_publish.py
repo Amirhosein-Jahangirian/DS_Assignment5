@@ -26,3 +26,9 @@ def test_publish_is_masked_and_failures_keep_old_version(spark, lake, monkeypatc
         pass
     assert publish.current_version(lake, DATE)["run_id"] == "r1"
     assert not (version.parent / "r2").exists()
+
+
+def test_published_times_are_utc(spark, lake):
+    version = lake / "published" / f"date={DATE}" / "versions" / "r1"
+    times = [r["event_time"] for r in csv.DictReader(open(version / "queue.csv"))]
+    assert times and all(t.startswith(DATE) for t in times)

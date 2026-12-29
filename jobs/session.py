@@ -10,5 +10,6 @@ def get_spark(app_name):
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.executor.memory", os.environ.get("EXECUTOR_MEMORY", "2g"))
         .config("spark.sql.shuffle.partitions", os.environ.get("SHUFFLE_PARTITIONS", "64"))
+        .config("spark.sql.sources.partitionColumnTypeInference.enabled", "false")
         .getOrCreate()
     )

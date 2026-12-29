@@ -1,5 +1,5 @@
 {
-  "rule_version": "v0-draft",
+  "rule_version": "v1",
   "queue_size": 50,
   "velocity": {"weight": 30, "full_at": 10},
   "new_payees": {"weight": 30, "full_at": 5},

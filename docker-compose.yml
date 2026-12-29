@@ -40,5 +40,18 @@ services:
     ports: ["8081:8080", "4040:4040"]
     depends_on: [spark-master]
 
+  # Least-privilege reader: another user, no raw data mounted, no MASK_KEY.
+  analyst:
+    image: aml-queue:dev
+    user: "60000:60000"
+    entrypoint: []
+    profiles: [tools]
+    working_dir: /opt/app
+    volumes:
+      - ./tools:/opt/app/tools:ro
+      - lake:/opt/lake:ro
+      - cases:/opt/cases
+
 volumes:
   lake:
+  cases:

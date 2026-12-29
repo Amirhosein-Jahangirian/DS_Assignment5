@@ -14,11 +14,9 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from jobs.lake import lock_down
 from jobs.quality import require_passed
 from jobs.session import get_spark
-
-PRIVATE = ("bronze", "bronze_deliveries", "runs", "deliveries")
-
 
 def mask(bank, account):
     key = os.environ.get("MASK_KEY", "dev-only-change-me").encode()
@@ -31,14 +29,6 @@ def code_version():
     for path in sorted(root.glob("jobs/*.py")):
         digest.update(path.name.encode() + path.read_bytes())
     return {"git_commit": os.environ.get("CODE_REVISION", "unknown"), "jobs_sha256": digest.hexdigest()}
-
-
-def lock_down(lake):
-    """Only the pipeline user may enter the raw and intermediate folders."""
-    for name in PRIVATE:
-        folder = Path(lake) / name
-        if folder.exists():
-            folder.chmod(0o750)
 
 
 def write_csv(path, columns, rows):

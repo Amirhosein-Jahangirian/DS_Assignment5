@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from jobs.lake import lock_down
 from jobs.session import get_spark
 from tools.make_sample import HEADER
 
@@ -67,6 +68,7 @@ def build(spark, lake, run_id, as_of):
     silver, quarantine = parse(arrived(spark, lake, as_of))
     silver.write.mode("overwrite").partitionBy("event_date").parquet(str(run / "silver"))
     quarantine.write.mode("overwrite").parquet(str(run / "quarantine"))
+    lock_down(lake)
 
 
 if __name__ == "__main__":

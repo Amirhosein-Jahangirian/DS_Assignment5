@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pyspark.sql import functions as F
 
+from jobs.lake import lock_down
 from jobs.session import get_spark
 
 
@@ -59,6 +60,7 @@ def ingest(spark, path, delivery_time, lake):
     tmp = log_file.with_suffix(".tmp")
     tmp.write_text(json.dumps(record))
     tmp.replace(log_file)  # appears all at once
+    lock_down(lake)
     return record
 
 

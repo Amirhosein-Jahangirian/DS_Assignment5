@@ -40,6 +40,7 @@ def simulate(source, out_dir, late_date=None, late_bank=None):
             files[name].write(line)
     for handle in files.values():
         handle.close()
+    out.chmod(0o750)  # delivery files are raw data
 
     # Undated rows have no event day, so they travel with the first delivery.
     first = min((t for t in times.values() if t), default=datetime(1970, 1, 1))

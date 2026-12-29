@@ -6,7 +6,8 @@ USER root
 RUN apt-get update \
  && apt-get install -y --no-install-recommends default-jre-headless procps \
  && rm -rf /var/lib/apt/lists/* \
- && mkdir -p /opt/lake && chown airflow:0 /opt/lake && chmod 775 /opt/lake
+ && mkdir -p /opt/lake && chown airflow:0 /opt/lake && chmod 775 /opt/lake \
+ && mkdir -p /opt/cases && chmod 1777 /opt/cases
 
 USER airflow
 COPY requirements.txt requirements-dev.txt /tmp/

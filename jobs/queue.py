@@ -88,12 +88,20 @@ def evidence(queue, silver, rules):
             .unionByName(pick(incoming, "pass_through")))
 
 
-def build(spark, lake, run_id, rules):
+def build(spark, lake, run_id, rules, date=None):
     run = Path(lake) / "runs" / run_id
     require_passed(run)
     silver = spark.read.parquet(str(run / "silver"))
+    if date:  # history up to that day; later rows can never matter
+        silver = silver.filter(F.col("event_date") <= date)
+    scored = score(silver, rules)
+    if date:
+        scored = scored.filter(F.col("event_date") == date)
     queue_path = str(run / "gold" / "queue")
-    rank(score(silver, rules), rules).write.mode("overwrite").partitionBy("event_date").parquet(queue_path)
+    writer = rank(scored, rules).write.mode("overwrite")
+    if not date:
+        writer = writer.partitionBy("event_date")
+    writer.parquet(queue_path)
     queue = spark.read.parquet(queue_path)
     evidence(queue, silver, rules).write.mode("overwrite").parquet(str(run / "gold" / "evidence"))
 
@@ -103,7 +111,8 @@ if __name__ == "__main__":
     p.add_argument("--run-id", required=True)
     p.add_argument("--lake", default="/opt/lake")
     p.add_argument("--rules", default="config/rules.json")
+    p.add_argument("--date", help="only build this event date")
     a = p.parse_args()
     spark = get_spark("queue")
-    build(spark, a.lake, a.run_id, json.loads(Path(a.rules).read_text()))
+    build(spark, a.lake, a.run_id, json.loads(Path(a.rules).read_text()), a.date)
     spark.stop()

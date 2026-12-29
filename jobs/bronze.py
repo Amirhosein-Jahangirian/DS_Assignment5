@@ -66,9 +66,13 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("delivery_dir", help="folder written by simulate_delivery.py")
     p.add_argument("--lake", default="/opt/lake")
+    p.add_argument("--as-of", help="only take deliveries that have arrived by then")
     a = p.parse_args()
     spark = get_spark("bronze")
     with open(Path(a.delivery_dir) / "schedule.csv", newline="") as f:
         for item in csv.DictReader(f):
+            # Same ISO format everywhere, so text comparison is time comparison.
+            if a.as_of and item["delivery_time"] > a.as_of:
+                continue
             print(ingest(spark, Path(a.delivery_dir) / item["file"], item["delivery_time"], a.lake))
     spark.stop()

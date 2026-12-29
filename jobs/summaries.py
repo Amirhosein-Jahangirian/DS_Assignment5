@@ -22,19 +22,23 @@ def summarize(silver):
         0, subset=["payments_out", "total_paid", "payments_in", "total_received"])
 
 
-def build(spark, lake, run_id):
+def build(spark, lake, run_id, date=None):
     run = Path(lake) / "runs" / run_id
     require_passed(run)
     silver = spark.read.parquet(str(run / "silver"))
-    (summarize(silver).write.mode("overwrite").partitionBy("event_date")
-     .parquet(str(run / "gold" / "bank_summary")))
+    path = str(run / "gold" / "bank_summary")
+    if date:
+        summarize(silver.filter(F.col("event_date") == date)).write.mode("overwrite").parquet(path)
+    else:
+        summarize(silver).write.mode("overwrite").partitionBy("event_date").parquet(path)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--run-id", required=True)
     p.add_argument("--lake", default="/opt/lake")
+    p.add_argument("--date", help="only build this event date")
     a = p.parse_args()
     spark = get_spark("summaries")
-    build(spark, a.lake, a.run_id)
+    build(spark, a.lake, a.run_id, a.date)
     spark.stop()

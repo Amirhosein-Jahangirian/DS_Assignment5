@@ -1,0 +1,7 @@
+{
+  "rule_version": "v0-draft",
+  "queue_size": 50,
+  "velocity": {"weight": 30, "full_at": 10},
+  "new_payees": {"weight": 30, "full_at": 5},
+  "pass_through": {"weight": 40, "window_hours": 6, "min_ratio": 0.8, "max_ratio": 1.2}
+}

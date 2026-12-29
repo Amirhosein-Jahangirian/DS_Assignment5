@@ -3,6 +3,7 @@ x-common: &common
   volumes:
     - ./jobs:/opt/app/jobs:ro
     - ./tools:/opt/app/tools:ro
+    - ./config:/opt/app/config:ro
     - ./tests:/opt/app/tests:ro
     - ./pytest.ini:/opt/app/pytest.ini:ro
     - ./dags:/opt/airflow/dags:ro

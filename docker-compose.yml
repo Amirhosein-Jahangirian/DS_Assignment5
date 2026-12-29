@@ -9,6 +9,7 @@ x-common: &common
     - ./dags:/opt/airflow/dags:ro
     - ./data:/opt/data:ro
     - lake:/opt/lake          # shared storage for every dataset
+    - cases:/opt/cases:ro
   working_dir: /opt/app
   environment: &env
     MASK_KEY: ${MASK_KEY:-dev-only-change-me}
